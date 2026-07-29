@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GamerVerse | Contato</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">Gamer<span>Verse</span></div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="lancamento.html">Lançamentos</a></li>
+                <li><a href="promocoes.html">Promoções</a></li>
+                <li><a href="contato.html" class="active">Contato</a></li>
+            </ul>
+        </nav>
+        <div class="cart-icon">
+            <a href="Carrinhodecompra.html">🛒</a>
+            <span class="cart-count" id="cart-count">0</span>
+        </div>
+    </header>
+
+    <main class="container-contato">
+        <div class="contato-wrapper">
+            
+            <div class="contato-info">
+                <h2>Fale Conosco</h2>
+                <p>Tem alguma dúvida sobre um pedido, chave de ativação ou quer apenas trocar uma ideia? Mande uma mensagem!</p>
+                
+                <div class="info-detalhes">
+                    <div class="info-item">
+                        <span class="icon">📍</span>
+                        <p>Av. Paulista, 1000 - São Paulo, SP</p>
+                    </div>
+                    <div class="info-item">
+                        <span class="icon">📧</span>
+                        <p>suporte@gamerverse.com</p>
+                    </div>
+                    <div class="info-item">
+                        <span class="icon">⏰</span>
+                        <p>Segunda a Sexta: 09h às 20h</p>
+                    </div>
+                </div>
+
+                <div class="redes-sociais">
+                    <a href="https://discord.com/store" class="social-link">Discord</a>
+                    <a href="https://www.instagram.com/accounts/login/" class="social-link">Instagram</a>
+                    <a href="https://www.youtube.com/" class="social-link">YouTube</a>
+                </div>
+            </div>
+
+            <div class="contato-form-box">
+                <form action="#" method="POST" class="contato-form">
+                    <div class="form-group">
+                        <label for="nome">Nome Completo</label>
+                        <input type="text" id="nome" name="nome" placeholder="Digite seu nome" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" name="email" placeholder="seuemail@exemplo.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="assunto">Assunto</label>
+                        <select id="assunto" name="assunto">
+                            <option value="suporte">Suporte Técnico / Chave do Jogo</option>
+                            <option value="financeiro">Financeiro / Reembolso</option>
+                            <option value="parceria">Parcerias / Influenciadores</option>
+                            <option value="outros">Outros Assuntos</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mensagem">Mensagem</label>
+                        <textarea id="mensagem" name="mensagem" rows="5" placeholder="Escreva sua mensagem aqui..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-enviar">Enviar Mensagem</button>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 GamerVerse. Desenvolvido para Gamers.</p>
+    </footer>
+
+    <!-- JS PARA ATUALIZAR O CONTADOR DO CARRINHO -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const cartCountHeader = document.getElementById('cart-count');
+
+            function atualizarContador() {
+                const carrinho = JSON.parse(localStorage.getItem('carrinhoGamerVerse')) || [];
+                const totalQtd = carrinho.reduce((acc, item) => acc + item.quantidade, 0);
+                if (cartCountHeader) {
+                    cartCountHeader.textContent = totalQtd;
+                }
+            }
+
+            atualizarContador();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GamerVerse | Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">Gamer<span>Verse</span></div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="lancamento.html">Lançamentos</a></li>
+                <li><a href="promocoes.html">Promoções</a></li>
+                <li><a href="Contato.html">Contato</a></li>
+                <li><a href="login.html" class="active">Login</a></li>
+            </ul>
+        </nav>
+      
+    </header>
+
+    <main class="container">
+        <div class="login-card">
+            <h2 class="section-title" style="margin-bottom: 20px;">Acesse sua Conta</h2>
+            
+            <!-- Mensagem de Feedback -->
+            <div id="mensagem-alerta" class="alerta-box" style="display: none;"></div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" name="email" placeholder="Seu e-mail cadastrado" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="senha">Senha</label>
+                    <input type="password" id="senha" name="senha" placeholder="Sua senha" required>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" name="lembrar"> Lembrar-me
+                    </label>
+                    <a href="Esqueceusenha.html" class="esqueci-senha">Esqueceu a senha?</a>
+                </div>
+
+                <button type="submit" class="btn-comprar btn-login">Entrar</button>
+            </form>
+
+            <div class="login-footer">
+                <p>Não possui uma conta? <a href="Cadastrese.html">Cadastre-se</a></p>
+                <a href="Paginalogin.html"></a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 GamerVerse. Desenvolvido para Gamers.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const cartCountHeader = document.getElementById('cart-count');
+            const loginForm = document.getElementById('login-form');
+            const alertaBox = document.getElementById('mensagem-alerta');
+            const btnCadastrarDemo = document.getElementById('btn-cadastrar-demo');
+
+            function atualizarContador() {
+                const carrinho = JSON.parse(localStorage.getItem('carrinhoGamerVerse')) || [];
+                const totalQtd = carrinho.reduce((acc, item) => acc + item.quantidade, 0);
+                if (cartCountHeader) cartCountHeader.textContent = totalQtd;
+            }
+
+            function exibirMensagem(texto, tipo = 'erro') {
+                alertaBox.style.display = 'block';
+                alertaBox.style.padding = '10px';
+                alertaBox.style.marginBottom = '15px';
+                alertaBox.style.borderRadius = '6px';
+                alertaBox.style.textAlign = 'center';
+                alertaBox.style.fontSize = '0.9rem';
+
+                if (tipo === 'erro') {
+                    alertaBox.style.backgroundColor = '#e74c3c';
+                    alertaBox.style.color = '#fff';
+                } else {
+                    alertaBox.style.backgroundColor = '#2ecc71';
+                    alertaBox.style.color = '#fff';
+                }
+                alertaBox.textContent = texto;
+            }
+
+            // Envio dos dados do formulário para o Banco de Dados
+            if (loginForm) {
+                loginForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+
+                    const email = document.getElementById('email').value;
+                    const senha = document.getElementById('senha').value;
+
+                    try {
+                        const resposta = await fetch('/api/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ email, senha })
+                        });
+
+                        const resultado = await resposta.json();
+
+                        if (resposta.ok) {
+                            exibirMensagem('Login efetuado com sucesso! Redirecionando...', 'sucesso');
+                            setTimeout(() => {
+                                window.location.href = 'index.html';
+                            }, 1500);
+                        } else {
+                            exibirMensagem(resultado.erro || 'Erro ao realizar login.');
+                        }
+                    } catch (error) {
+                        exibirMensagem('Não foi possível conectar ao servidor.');
+                    }
+                });
+            }
+
+            // Ação de Exemplo para criar conta rápida no BD
+            if (btnCadastrarDemo) {
+                btnCadastrarDemo.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    const email = prompt('Digite o e-mail para cadastro:');
+                    const senha = prompt('Digite a senha para cadastro:');
+
+                    if (email && senha) {
+                        try {
+                            const resposta = await fetch('/api/register', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ nome: 'Gamer User', email, senha })
+                            });
+                            const resultado = await resposta.json();
+
+                            if (resposta.ok) {
+                                alert('Usuário cadastrado no banco com sucesso! Agora faça login.');
+                            } else {
+                                alert(resultado.erro);
+                            }
+                        } catch (err) {
+                            alert('Erro na comunicação com o servidor.');
+                        }
+                    }
+                });
+            }
+
+            atualizarContador();
+        });
+    </script>
+</body>
+</html>
