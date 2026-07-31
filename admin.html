@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GamerVerse | Painel Admin</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">Gamer<span>Verse</span> Admin</div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Loja</a></li>
+                <li><a href="perfil.html">Meu Perfil</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2 class="section-title">Painel de Controle do Administrador</h2>
+
+        <!-- 1. GERENCIAR / CADASTRAR USUÁRIOS -->
+        <section class="admin-section">
+            <h3>Cadastrar Novo Usuário</h3>
+            <div id="alerta-usuario" class="alerta-box" style="display: none; margin-bottom: 15px; padding: 10px; border-radius: 5px; text-align: center; font-size: 0.9rem;"></div>
+            
+            <form id="form-cadastrar-usuario" style="margin-bottom: 30px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div class="form-group">
+                        <label for="user-nome-input">Nome Completo</label>
+                        <input type="text" id="user-nome-input" placeholder="Ex: João Silva" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-email-input">E-mail</label>
+                        <input type="email" id="user-email-input" placeholder="usuario@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-senha-input">Senha</label>
+                        <input type="password" id="user-senha-input" placeholder="******" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-comprar" style="margin-top: 10px; width: fit-content; padding: 10px 25px;">Cadastrar Usuário</button>
+            </form>
+
+            <h3>Usuários Cadastrados no Sistema</h3>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th style="width: 120px; text-align: center;">Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-usuarios">
+                    <!-- Preenchido dinamicamente via JS -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 2. GERENCIAMENTO DE PRODUTOS -->
+        <section class="admin-section">
+            <h3>Cadastrar Novo Produto</h3>
+            <div id="alerta-admin" class="alerta-box" style="display: none; margin-bottom: 15px; padding: 10px; border-radius: 5px; text-align: center; font-size: 0.9rem;"></div>
+            
+            <form id="form-cadastrar-produto">
+                <div class="form-group">
+                    <label for="prod-nome">Nome do Jogo/Produto</label>
+                    <input type="text" id="prod-nome" placeholder="Ex: Cyberpunk 2077" required>
+                </div>
+                <div class="form-group">
+                    <label for="prod-preco">Preço (R$)</label>
+                    <input type="number" id="prod-preco" step="0.01" placeholder="199.90" required>
+                </div>
+                <div class="form-group">
+                    <label for="prod-imagem">URL da Imagem</label>
+                    <input type="url" id="prod-imagem" placeholder="https://..." required>
+                </div>
+                <button type="submit" class="btn-comprar" style="width: fit-content; padding: 10px 25px;">Adicionar Produto</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 GamerVerse. Desenvolvido para Gamers.</p>
+    </footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
+
+        // Validação de acesso restrito ao Admin
+        if (!usuarioLogado || usuarioLogado.email !== 'admin@gamerverse.com') {
+            alert('Acesso negado. Esta página é restrita ao Administrador.');
+            window.location.href = 'Paginalogin.html';
+            return;
+        }
+
+        const tabelaUsuarios = document.getElementById('lista-usuarios');
+        const formUsuario = document.getElementById('form-cadastrar-usuario');
+        const alertaUsuario = document.getElementById('alerta-usuario');
+
+        // Função para mostrar alertas na tela
+        function exibirAlerta(elemento, mensagem, tipo = 'sucesso') {
+            elemento.style.display = 'block';
+            elemento.style.backgroundColor = tipo === 'sucesso' ? '#2ecc71' : '#e74c3c';
+            elemento.style.color = '#fff';
+            elemento.textContent = mensagem;
+
+            setTimeout(() => {
+                elemento.style.display = 'none';
+            }, 3000);
+        }
+
+        // --- FUNÇÃO PARA RENDERIZAR A TABELA DE USUÁRIOS ---
+        function carregarUsuarios() {
+            const usuariosSalvos = JSON.parse(localStorage.getItem('usuariosGamerVerse')) || [];
+            tabelaUsuarios.innerHTML = '';
+
+            if (usuariosSalvos.length === 0) {
+                tabelaUsuarios.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">Nenhum usuário cadastrado até o momento.</td></tr>';
+                return;
+            }
+
+            usuariosSalvos.forEach((user, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${user.nome}</td>
+                    <td>${user.email}</td>
+                    <td style="text-align: center;">
+                        <button class="btn-excluir-user" data-index="${index}" style="background-color: transparent; border: 1px solid #e74c3c; color: #e74c3c; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-weight: bold;">
+                            Excluir
+                        </button>
+                    </td>
+                `;
+                tabelaUsuarios.appendChild(tr);
+            });
+
+            // Adiciona evento de exclusão aos botões criados
+            document.querySelectorAll('.btn-excluir-user').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idx = e.target.getAttribute('data-index');
+                    excluirUsuario(idx);
+                });
+            });
+        }
+
+        // --- CADASTRAR NOVO USUÁRIO PELO ADMIN ---
+        formUsuario.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const nome = document.getElementById('user-nome-input').value.trim();
+            const email = document.getElementById('user-email-input').value.trim();
+            const senha = document.getElementById('user-senha-input').value;
+
+            let usuariosSalvos = JSON.parse(localStorage.getItem('usuariosGamerVerse')) || [];
+
+            // Verifica se o e-mail já está cadastrado
+            const jaExiste = usuariosSalvos.some(u => u.email === email);
+            if (jaExiste || email === 'admin@gamerverse.com') {
+                exibirAlerta(alertaUsuario, 'Este e-mail já está em uso por outro usuário.', 'erro');
+                return;
+            }
+
+            // Adiciona novo usuário
+            usuariosSalvos.push({ nome, email, senha });
+            localStorage.setItem('usuariosGamerVerse', JSON.stringify(usuariosSalvos));
+
+            exibirAlerta(alertaUsuario, 'Usuário cadastrado com sucesso!');
+            formUsuario.reset();
+            carregarUsuarios();
+        });
+
+        // --- EXCLUIR USUÁRIO ---
+        function excluirUsuario(index) {
+            let usuariosSalvos = JSON.parse(localStorage.getItem('usuariosGamerVerse')) || [];
+            
+            if (confirm(`Tem certeza que deseja remover o usuário "${usuariosSalvos[index].nome}"?`)) {
+                usuariosSalvos.splice(index, 1);
+                localStorage.setItem('usuariosGamerVerse', JSON.stringify(usuariosSalvos));
+                exibirAlerta(alertaUsuario, 'Usuário removido com sucesso!', 'sucesso');
+                carregarUsuarios();
+            }
+        }
+
+        // --- CADASTRAR PRODUTO ---
+        const formProduto = document.getElementById('form-cadastrar-produto');
+        const alertaAdmin = document.getElementById('alerta-admin');
+
+        formProduto.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const novoProduto = {
+                id: Date.now(),
+                nome: document.getElementById('prod-nome').value.trim(),
+                preco: parseFloat(document.getElementById('prod-preco').value),
+                imagem: document.getElementById('prod-imagem').value.trim()
+            };
+
+            const produtosCadastrados = JSON.parse(localStorage.getItem('produtosGamerVerse')) || [];
+            produtosCadastrados.push(novoProduto);
+            localStorage.setItem('produtosGamerVerse', JSON.stringify(produtosCadastrados));
+
+            exibirAlerta(alertaAdmin, 'Produto cadastrado com sucesso!');
+            formProduto.reset();
+        });
+
+        // Carrega os usuários na inicialização da página
+        carregarUsuarios();
+    });
+</script>
+</body>
+</html>
